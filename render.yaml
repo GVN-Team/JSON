@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: post-dictionary-frontend
+    runtime: static
+    buildCommand: node scripts/build-config.mjs
+    staticPublishPath: .

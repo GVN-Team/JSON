@@ -1,0 +1,1 @@
+window.APP_CONFIG = { API_URL: "__CLOUDFLARE_API_URL__" };
