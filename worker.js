@@ -9,8 +9,9 @@ export default {
 };
 
 export class RulesStore {
-  constructor(ctx) {
+  constructor(ctx, env) {
     this.ctx = ctx;
+    this.env = env;
     this.sql = ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS rules (id TEXT PRIMARY KEY, data TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0)");
   }
@@ -18,14 +19,7 @@ export class RulesStore {
     const url = new URL(request.url);
     const path = url.pathname;
     if (request.method === "GET" && path === "/health") return json({ ok: true, service: "post-dictionary-api" });
-    if (request.method === "GET" && path === "/api/status") return json({ initialized: !!(await this.ctx.storage.get("adminPassword")) });
-    if (request.method === "POST" && path === "/api/setup") {
-      const body = await request.json().catch(() => ({}));
-      if (await this.ctx.storage.get("adminPassword")) return json({ error: "already_initialized" }, 409);
-      if (typeof body.password !== "string" || body.password.length < 8) return json({ error: "password_must_be_at_least_8_characters" }, 400);
-      await this.ctx.storage.put("adminPassword", body.password);
-      return json({ ok: true });
-    }
+    if (request.method === "GET" && path === "/api/status") return json({ configured: !!this.env.ADMIN_PASSWORD });
     if (["GET", "PUT", "POST"].includes(request.method) && ["/api/records", "/api/shortcuts"].includes(path)) {
       if (!(await this.authorized(request))) return json({ error: "unauthorized" }, 401);
       if (request.method === "GET" && path === "/api/records") return json({ records: this.getRecords() });
@@ -60,7 +54,7 @@ export class RulesStore {
     return json({ error: "not_found" }, 404);
   }
   async authorized(request) {
-    const saved = await this.ctx.storage.get("adminPassword");
+    const saved = this.env.ADMIN_PASSWORD;
     return !!saved && request.headers.get("x-admin-password") === saved;
   }
   getRecords() {
