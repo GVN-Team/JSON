@@ -49,7 +49,7 @@ export class RulesStore {
       const matches = records.map((r, i) => ({ r, i, score: matchScore(r.post ?? r.POST ?? r.request ?? {}, body) })).filter(x => x.score >= 0).sort((a,b) => b.score-a.score || a.i-b.i);
       if (!matches.length) return json({ found: false, result: null }, 404);
       const record = matches[0].r;
-      return json({ found: true, result: record.returns ?? record.response ?? record.return ?? null, name: record.name ?? null });
+      return json(record.returns ?? record.response ?? record.return ?? null);
     }
     return json({ error: "not_found" }, 404);
   }
