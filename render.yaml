@@ -1,9 +1,0 @@
-services:
-  - type: web
-    name: post-dictionary-admin
-    runtime: static
-    buildCommand: node scripts/build-config.mjs
-    staticPublishPath: .
-    envVars:
-      - key: CLOUDFLARE_API_URL
-        sync: false
